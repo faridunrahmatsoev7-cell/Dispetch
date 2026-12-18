@@ -1,13 +1,19 @@
 import os
 import random
 import threading
-from flask import Flask
+from flask import Flask, send_file
 import telebot
-from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 # === ТОКЕН И АДМИН - ТОЛЬКО ИЗ RENDER! ===
+# В Render -> Environment должно быть:
+# BOT_TOKEN = токен от @BotFather
+# ADMIN_ID = твой ID из @userinfobot
+# WEBAPP_URL = https://твой-сервис.onrender.com/app
+
 TOKEN = os.environ.get("BOT_TOKEN")
-ADMIN_ID = int(os.environ.get("ADMIN_ID", "0"))  # Твой ID из @userinfobot
+ADMIN_ID = int(os.environ.get("ADMIN_ID", "0"))
+WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://otsechka-tj-bot.onrender.com/app")
 
 if not TOKEN:
     print("ОШИБКА: Нет токена! Добавь BOT_TOKEN в Render -> Environment")
@@ -16,12 +22,20 @@ if not TOKEN:
 bot = telebot.TeleBot(TOKEN)
 app = Flask(__name__)
 
+# === СТАТИКА ДЛЯ MINI APP ===
 @app.route('/')
 def home():
     return "OTSECHKA TJ BOT - Работает! 🚗"
 
+@app.route('/app')
+def webapp():
+    return send_file('index.html')
+
+# === БАЗА ИГРОКОВ (пока в памяти) ===
 users = {}
 
+# === ДЕТАЛИ КАК В ОТСЕЧКЕ - РАЗБОР ПО ЧАСТЯМ ===
+# Только ВАЗ-2107, первая версия бесплатная
 PARTS = {
     "engine": {"name": "🔩 Двигатель / ГБЦ", "items": [
         {"name": "ГБЦ Сток", "price": 0, "hp": 0, "torque": 0},
@@ -58,9 +72,11 @@ PARTS = {
 def get_user(user_id):
     if user_id not in users:
         users[user_id] = {
-            "money": 5000, "car": "ВАЗ-2107",
+            "money": 5000,
+            "car": "ВАЗ-2107",
             "parts": {"engine": 0, "fuel": 0, "ecu": 0, "exhaust": 0, "transmission": 0, "suspension": 0},
-            "wins": 0, "username": "Без ника"
+            "wins": 0,
+            "username": "Без ника"
         }
     return users[user_id]
 
@@ -68,7 +84,8 @@ def calc_stats(user):
     hp, tq = 75.8, 116
     for cat, idx in user["parts"].items():
         item = PARTS[cat]["items"][idx]
-        hp += item["hp"]; tq += item["torque"]
+        hp += item["hp"]
+        tq += item["torque"]
     return round(hp, 1), tq
 
 def is_admin(user_id):
@@ -76,11 +93,12 @@ def is_admin(user_id):
 
 def main_menu(user_id):
     kb = InlineKeyboardMarkup()
-    kb.add(InlineKeyboardButton("🚗 Гараж", callback_data="garage"))
+    # КНОПКА ОТКРЫТЬ - КАК НА ТВОЕМ СКРИНШОТЕ
+    kb.add(InlineKeyboardButton("🚗 ОТКРЫТЬ ИГРУ", web_app=WebAppInfo(url=WEBAPP_URL)))
+    kb.add(InlineKeyboardButton("🚗 Гараж (в чате)", callback_data="garage"))
     kb.add(InlineKeyboardButton("🔧 Тюнинг по частям", callback_data="tuning"))
     kb.add(InlineKeyboardButton("🏁 Гонка (+деньги)", callback_data="race"))
     kb.add(InlineKeyboardButton("💰 Ежедневный бонус", callback_data="bonus"))
-    # Кнопка админа видна ТОЛЬКО тебе
     if is_admin(user_id):
         kb.add(InlineKeyboardButton("👑 Админ-панель", callback_data="admin"))
     return kb
@@ -92,8 +110,13 @@ def start(message):
     hp, tq = calc_stats(u)
     bot.send_message(message.chat.id,
         f"🔥 *ОТСЕЧКА TJ* 🔥\n\n"
-        f"🚗 {u['car']}\n💪 {hp} л.с. | 🔥 {tq} Нм\n💰 {u['money']} сомони\n\n"
-        f"Качай свою 07-ку по частям!",
+        f"Добро пожаловать в гараж, бро!\n\n"
+        f"🚗 Твоя машина: {u['car']}\n"
+        f"💪 Мощность: {hp} л.с.\n"
+        f"🔥 Момент: {tq} Нм\n"
+        f"💰 Деньги: {u['money']} сомони\n\n"
+        f"Качай свою 07-ку по частям, как в Отсечке!\n"
+        f"Нажми *ОТКРЫТЬ ИГРУ* 👇",
         reply_markup=main_menu(message.chat.id), parse_mode="Markdown")
 
 # === АДМИН КОМАНДЫ ===
@@ -102,7 +125,7 @@ def admin_cmd(message):
     if not is_admin(message.chat.id):
         bot.send_message(message.chat.id, "⛔ Ты не админ!")
         return
-    show_admin(message.chat.id, message.message_id if False else None)
+    show_admin(message.chat.id, None)
 
 def show_admin(chat_id, msg_id=None):
     total_players = len(users)
@@ -153,9 +176,9 @@ def callbacks(call):
         kb = InlineKeyboardMarkup()
         for cat, data in PARTS.items():
             cur = data["items"][u["parts"][cat]]["name"]
-            kb.add(InlineKeyboardButton(f"{data['name']} | {cur}", callback_data=f"cat_{cat}"))
+            kb.add(InlineKeyboardButton(f"{data['name']} | Сейчас: {cur}", callback_data=f"cat_{cat}"))
         kb.add(InlineKeyboardButton("⬅️ Назад", callback_data="garage"))
-        bot.edit_message_text("🔧 *ТЮНИНГ ПО ЧАСТЯМ*", call.message.chat.id, call.message.message_id, reply_markup=kb, parse_mode="Markdown")
+        bot.edit_message_text("🔧 *ТЮНИНГ ПО ЧАСТЯМ*\nВыбери категорию:", call.message.chat.id, call.message.message_id, reply_markup=kb, parse_mode="Markdown")
 
     elif call.data.startswith("cat_"):
         cat = call.data.replace("cat_", "")
@@ -164,46 +187,54 @@ def callbacks(call):
             owned = "✅" if u["parts"][cat] == i else ""
             kb.add(InlineKeyboardButton(f"{item['name']} | {item['price']} сом | +{item['hp']} л.с. {owned}", callback_data=f"buy_{cat}_{i}"))
         kb.add(InlineKeyboardButton("⬅️ Назад", callback_data="tuning"))
-        bot.edit_message_text(f"{PARTS[cat]['name']}", call.message.chat.id, call.message.message_id, reply_markup=kb)
+        bot.edit_message_text(f"{PARTS[cat]['name']}\nВыбери деталь:", call.message.chat.id, call.message.message_id, reply_markup=kb)
 
     elif call.data.startswith("buy_"):
-        _, cat, idx = call.data.split("_"); idx = int(idx)
+        _, cat, idx = call.data.split("_")
+        idx = int(idx)
         item = PARTS[cat]["items"][idx]
         if u["parts"][cat] == idx:
-            bot.answer_callback_query(call.id, "Уже установлено!"); return
+            bot.answer_callback_query(call.id, "Уже установлено!")
+            return
         if u["money"] < item["price"]:
-            bot.answer_callback_query(call.id, f"Не хватает! Нужно {item['price']}"); return
+            bot.answer_callback_query(call.id, f"Не хватает! Нужно {item['price']} сомони")
+            return
         old_price = PARTS[cat]["items"][u["parts"][cat]]["price"]
         u["money"] = u["money"] - item["price"] + old_price // 2
         u["parts"][cat] = idx
         hp2, tq2 = calc_stats(u)
-        bot.answer_callback_query(call.id, f"Установлено: {item['name']}!")
-        bot.edit_message_text(f"✅ {item['name']}\nТеперь {hp2} л.с. / {tq2} Нм\nДеньги: {u['money']}", call.message.chat.id, call.message.message_id, reply_markup=main_menu(uid))
+        bot.answer_callback_query(call.id, f"Установлено: {item['name']}! Теперь {hp2} л.с.")
+        bot.edit_message_text(f"✅ Установлено: {item['name']}\n\nТеперь у тебя {hp2} л.с. / {tq2} Нм\nДеньги: {u['money']} сомони", call.message.chat.id, call.message.message_id, reply_markup=main_menu(uid))
 
     elif call.data == "race":
         enemy_hp = random.randint(70, 130)
         enemy_name = random.choice(["ВАЗ-2106", "ВАЗ-2101", "Приора", "ВАЗ-2114"])
         if hp > enemy_hp:
-            win = random.randint(800, 1500); u["money"] += win; u["wins"] += 1
-            text = f"🏁 *ПОБЕДА!*\nТы ({hp} л.с.) vs {enemy_name} ({enemy_hp} л.с.)\n+{win} сомони"
+            win = random.randint(800, 1500)
+            u["money"] += win
+            u["wins"] += 1
+            text = f"🏁 *ПОБЕДА!*\n\nТы ({hp} л.с.) vs {enemy_name} ({enemy_hp} л.с.)\n+{win} сомони\nДеньги: {u['money']}"
         else:
-            u["money"] = max(0, u["money"] - 300)
-            text = f"💥 *ПОРАЖЕНИЕ*\nТы ({hp} л.с.) vs {enemy_name} ({enemy_hp} л.с.)\n-300 сомони"
+            lose = 300
+            u["money"] = max(0, u["money"] - lose)
+            text = f"💥 *ПОРАЖЕНИЕ*\n\nТы ({hp} л.с.) vs {enemy_name} ({enemy_hp} л.с.)\n-{lose} сомони\nКачай тачку в тюнинге!"
         bot.edit_message_text(text, call.message.chat.id, call.message.message_id, reply_markup=main_menu(uid), parse_mode="Markdown")
 
     elif call.data == "bonus":
         u["money"] += 1000
-        bot.answer_callback_query(call.id, "+1000 сомони!")
-        bot.edit_message_text(f"💰 Бонус! +1000\nТеперь: {u['money']}", call.message.chat.id, call.message.message_id, reply_markup=main_menu(uid))
+        bot.answer_callback_query(call.id, "+1000 сомони! Заходи каждый день")
+        bot.edit_message_text(f"💰 Бонус получен! +1000 сомони\nТеперь: {u['money']} сомони", call.message.chat.id, call.message.message_id, reply_markup=main_menu(uid))
 
     # === АДМИН КНОПКИ ===
     elif call.data == "admin":
         if not is_admin(uid):
-            bot.answer_callback_query(call.id, "Ты не админ!"); return
+            bot.answer_callback_query(call.id, "Ты не админ!")
+            return
         show_admin(uid, call.message.message_id)
 
     elif call.data == "admin_list":
-        if not is_admin(uid): return
+        if not is_admin(uid):
+            return
         text = "📊 *СПИСОК ИГРОКОВ*\n\n"
         for pid, pu in list(users.items())[:20]:
             php, _ = calc_stats(pu)
@@ -214,7 +245,8 @@ def callbacks(call):
         bot.edit_message_text(text, call.message.chat.id, call.message.message_id, reply_markup=kb, parse_mode="Markdown")
 
     elif call.data == "admin_give_list":
-        if not is_admin(uid): return
+        if not is_admin(uid):
+            return
         kb = InlineKeyboardMarkup()
         for pid, pu in list(users.items())[:10]:
             kb.add(InlineKeyboardButton(f"{pu.get('username','?')} | {pu['money']} сом", callback_data=f"admin_give_{pid}"))
@@ -222,7 +254,8 @@ def callbacks(call):
         bot.edit_message_text("💸 Выбери кому выдать бонус:", call.message.chat.id, call.message.message_id, reply_markup=kb)
 
     elif call.data.startswith("admin_give_"):
-        if not is_admin(uid): return
+        if not is_admin(uid):
+            return
         target_id = int(call.data.replace("admin_give_", ""))
         kb = InlineKeyboardMarkup()
         kb.add(InlineKeyboardButton("+1000 сомони", callback_data=f"do_give_{target_id}_1000"))
@@ -233,9 +266,11 @@ def callbacks(call):
         bot.edit_message_text(f"Кому: {target_id}\nСколько выдать?", call.message.chat.id, call.message.message_id, reply_markup=kb)
 
     elif call.data.startswith("do_give_"):
-        if not is_admin(uid): return
+        if not is_admin(uid):
+            return
         _, _, target_id, amount = call.data.split("_")
-        target_id = int(target_id); amount = int(amount)
+        target_id = int(target_id)
+        amount = int(amount)
         target = get_user(target_id)
         target["money"] += amount
         bot.answer_callback_query(call.id, f"Выдал +{amount}!")
@@ -246,7 +281,8 @@ def callbacks(call):
             pass
 
     elif call.data == "admin_give_all":
-        if not is_admin(uid): return
+        if not is_admin(uid):
+            return
         for pu in users.values():
             pu["money"] += 5000
         bot.answer_callback_query(call.id, "Всем выдано по 5000!")
