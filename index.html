@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОТСЕЧКА TJ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#0f0f0f;color:#fff;padding:16px;padding-bottom:100px}
+  .top{display:flex;justify-content:space-between;align-items:center;background:#1a1a1a;padding:12px 16px;border-radius:16px}
+  .top b{color:#ffd400}
+  .car-card{background:linear-gradient(135deg,#1a1a1a,#2a2a2a);border-radius:20px;padding:16px;margin-top:16px;text-align:center;border:1px solid #333}
+  .car-card img{width:100%;border-radius:14px;object-fit:cover;max-height:220px}
+  .car-card h1{font-size:22px;margin:10px 0 4px}
+  .stats{display:flex;gap:10px;margin-top:12px}
+  .stat{flex:1;background:#111;padding:12px;border-radius:14px}
+  .stat span{font-size:12px;color:#aaa}
+  .stat b{font-size:20px;color:#ffd400;display:block}
+  .section{margin-top:20px}
+  .section h2{font-size:18px;margin-bottom:10px}
+  .part{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:16px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .part.active{border-color:#ffd400;background:#222}
+  .part small{color:#aaa;display:block;margin-top:2px}
+  .part button{background:#ffd400;color:#000;border:none;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer}
+  .part button:disabled{background:#333;color:#888}
+  .btn-main{position:fixed;bottom:16px;left:16px;right:16px;background:#ffd400;color:#000;border:none;padding:16px;border-radius:16px;font-size:18px;font-weight:900;cursor:pointer}
+  .tabs{display:flex;gap:8px;margin-top:16px}
+  .tab{flex:1;background:#1a1a1a;padding:12px;text-align:center;border-radius:12px;cursor:pointer;border:1px solid #333}
+  .tab.active{background:#ffd400;color:#000;font-weight:900}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>💰 <b id="money">5000</b> сомони</div>
+  <div>🏆 Побед: <b id="wins">0</b></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('garage',this)">🚗 Гараж</div>
+  <div class="tab" onclick="showTab('tuning',this)">🔧 Тюнинг</div>
+  <div class="tab" onclick="showTab('race',this)">🏁 Гонка</div>
+</div>
+
+<!-- ГАРАЖ -->
+<div id="garage">
+  <div class="car-card">
+    <img src="https://i.imgur.com/3ZQ2Q2y.jpg" alt="ВАЗ-2107" onerror="this.src='https://via.placeholder.com/600x300?text=VAZ-2107'">
+    <h1>ВАЗ-2107</h1>
+    <p style="color:#aaa">Твоя первая тачка • v1 Бесплатно</p>
+    <div class="stats">
+      <div class="stat"><span>Мощность</span><b id="hp">75.8 л.с.</b></div>
+      <div class="stat"><span>Момент</span><b id="nm">116 Нм</b></div>
+      <div class="stat"><span>Отсечка</span><b id="otsechka">5500</b></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2>Установлено сейчас:</h2>
+    <div id="installed"></div>
+  </div>
+</div>
+
+<!-- ТЮНИНГ -->
+<div id="tuning" class="hidden">
+  <div class="section"><h2>🔧 Тюнинг по частям — как в Отсечке</h2><div id="parts"></div></div>
+</div>
+
+<!-- ГОНКА -->
+<div id="race" class="hidden">
+  <div class="car-card">
+    <h1>🏁 Гонка</h1>
+    <p style="color:#aaa;margin:8px 0">Соперник выбирается случайно</p>
+    <p id="raceResult" style="font-size:18px;font-weight:bold;margin:12px 0">Нажми кнопку ниже!</p>
+    <button onclick="doRace()" style="background:#ffd400;color:#000;border:none;padding:14px 20px;border-radius:14px;font-weight:900;font-size:16px;width:100%">ГОНЯТЬ! 🏁</button>
+    <button onclick="getBonus()" style="background:#1a1a1a;color:#fff;border:1px solid #333;padding:12px;border-radius:14px;margin-top:10px;width:100%">💰 Бонус +1000</button>
+  </div>
+</div>
+
+<button class="btn-main" onclick="showTab('tuning',document.querySelectorAll('.tab')[1])">🔧 КАЧАТЬ 07-КУ</button>
+
+<script>
+let tg = window.Telegram.WebApp;
+tg.expand();
+tg.ready();
+tg.setHeaderColor('#0f0f0f');
+
+let user = JSON.parse(localStorage.getItem('otsechka_user') || '{"money":5000,"wins":0,"parts":{"engine":0,"fuel":0,"ecu":0,"exhaust":0,"transmission":0}}');
+
+const PARTS = {
+  engine: {name:"🔩 Двигатель / ГБЦ", items:[
+    {name:"ГБЦ Сток", price:0, hp:0, nm:0, otsechka:5500},
+    {name:"ГБЦ Пиленая", price:2500, hp:6, nm:5, otsechka:6000},
+    {name:"ГБЦ + Распредвал", price:6000, hp:12, nm:8, otsechka:6500},
+  ]},
+  fuel: {name:"⛽ Топливная система", items:[
+    {name:"Карбюратор Сток", price:0, hp:0, nm:0, otsechka:5500},
+    {name:"Карбюратор Солекс", price:1800, hp:4, nm:2, otsechka:5500},
+    {name:"Январь - 4 Дросселя", price:5000, hp:10, nm:-10, otsechka:7000},
+  ]},
+  ecu: {name:"🧠 ЭБУ / Отсечка", items:[
+    {name:"ЭБУ Сток", price:0, hp:0, nm:0, otsechka:5500},
+    {name:"Январь 7.2", price:2200, hp:5, nm:4, otsechka:6500},
+    {name:"Январь 7.2 + Отсечка 7000", price:4000, hp:8, nm:6, otsechka:7000},
+  ]},
+  exhaust: {name:"💨 Выхлоп", items:[
+    {name:"Выхлоп Сток", price:0, hp:0, nm:0, otsechka:5500},
+    {name:"Прямоток", price:1500, hp:4, nm:3, otsechka:5500},
+    {name:"Прямоток + Паук 4-2-1", price:3500, hp:7, nm:5, otsechka:6000},
+  ]},
+  transmission: {name:"⚙️ Трансмиссия", items:[
+    {name:"Главная пара 3.9", price:0, hp:0, nm:0, otsechka:5500},
+    {name:"Главная пара 4.3", price:2000, hp:3, nm:10, otsechka:6000},
+    {name:"КПП Спорт + Пара 4.3", price:4500, hp:5, nm:15, otsechka:6500},
+  ]},
+};
+
+function calc(){
+  let hp=75.8, nm=116, ot=5500;
+  for(let c in user.parts){
+    let it = PARTS[c].items[user.parts[c]];
+    hp+=it.hp; nm+=it.nm; ot=Math.max(ot,it.otsechka);
+  }
+  return {hp:hp.toFixed(1), nm, ot};
+}
+
+function render(){
+  let s = calc();
+  document.getElementById('money').innerText = user.money;
+  document.getElementById('wins').innerText = user.wins;
+  document.getElementById('hp').innerText = s.hp + ' л.с.';
+  document.getElementById('nm').innerText = s.nm + ' Нм';
+  document.getElementById('otsechka').innerText = s.ot;
+  localStorage.setItem('otsechka_user', JSON.stringify(user));
+
+  let html = '';
+  for(let cat in PARTS){
+    html += `<h3 style="margin:16px 0 8px">${PARTS[cat].name}</h3>`;
+    PARTS[cat].items.forEach((it,i)=>{
+      let owned = user.parts[cat]===i;
+      html += `<div class="part ${owned?'active':''}">
+        <div><b>${it.name} ${owned?'✅':''}</b><small>${it.price} сомони | +${it.hp} л.с. | Отсечка ${it.otsechka}</small></div>
+        <button ${owned?'disabled':''} onclick="buy('${cat}',${i})">${owned?'Стоит':'Купить'}</button>
+      </div>`;
+    });
+  }
+  document.getElementById('parts').innerHTML = html;
+
+  let inst = '';
+  for(let c in user.parts){ inst += `<div class="part active"><div><b>${PARTS[c].name}</b><small>${PARTS[c].items[user.parts[c]].name}</small></div></div>`; }
+  document.getElementById('installed').innerHTML = inst;
+}
+
+function buy(cat,i){
+  let item = PARTS[cat].items[i];
+  if(user.money < item.price){ tg.showAlert('Не хватает денег! Гоняй и зарабатывай!'); return; }
+  let oldPrice = PARTS[cat].items[user.parts[cat]].price;
+  user.money = user.money - item.price + Math.floor(oldPrice/2);
+  user.parts[cat] = i;
+  tg.HapticFeedback.impactOccurred('medium');
+  render();
+}
+
+function doRace(){
+  let s = calc();
+  let enemyHp = Math.floor(Math.random()*60)+70;
+  let enemy = ["ВАЗ-2106","ВАЗ-2101","Приора","ВАЗ-2114"][Math.floor(Math.random()*4)];
+  if(parseFloat(s.hp) > enemyHp){
+    let win = Math.floor(Math.random()*700)+800;
+    user.money += win; user.wins++;
+    document.getElementById('raceResult').innerText = `🏆 ПОБЕДА! Ты ${s.hp} л.с. vs ${enemy} ${enemyHp} л.с. +${win} сомони`;
+    tg.HapticFeedback.notificationOccurred('success');
+  } else {
+    user.money = Math.max(0, user.money-300);
+    document.getElementById('raceResult').innerText = `💥 ПОРАЖЕНИЕ! Ты ${s.hp} л.с. vs ${enemy} ${enemyHp} л.с. -300 сомони`;
+    tg.HapticFeedback.notificationOccurred('error');
+  }
+  render();
+}
+
+function getBonus(){
+  user.money += 1000; render(); tg.showAlert('+1000 сомони! Заходи каждый день!');
+}
+
+function showTab(id, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['garage','tuning','race'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+render();
+</script>
+</body>
+</html>
