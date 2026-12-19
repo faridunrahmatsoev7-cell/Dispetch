@@ -1,165 +1,82 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>OTSECHKA TJ</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>OTSECHKA TJ</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0f0f12;color:#fff;font-family:system-ui,sans-serif;padding:12px;padding-bottom:90px;overflow-x:hidden}
-.top{display:flex;justify-content:space-between;background:#1c1c22;padding:10px 14px;border-radius:14px;font-weight:800}
-.tabs{display:flex;gap:8px;margin:12px 0}
-.tab{flex:1;padding:10px;border:0;border-radius:12px;background:#22222b;color:#fff;font-weight:800;cursor:pointer}
-.tab.active{background:#ffcc00;color:#000}
-.card{background:#1c1c22;border-radius:16px;padding:14px}
-.car-wrap{position:relative;height:230px;background:linear-gradient(180deg,#2a2a35,#111116);border-radius:14px;overflow:hidden;border:1px solid #333}
-.road{position:absolute;bottom:28px;left:0;right:0;height:4px;background:#444}
-.car{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);transition:all .5s;width:300px;height:120px}
-.car.lvl1{transform:translateX(-50%) scale(1)}
-.car.lvl2{transform:translateX(-50%) scale(1.02) translateY(4px)}
-.car.lvl3{transform:translateX(-50%) scale(1.05) translateY(8px)}
-.car.lvl4{transform:translateX(-50%) scale(1.08) translateY(10px)}
-.part{transition:all .3s}
-.part.highlight{filter:drop-shadow(0 0 12px #ffcc00) brightness(1.6);stroke:#ffcc00;stroke-width:3}
-.flame{position:absolute;right:8px;bottom:45px;font-size:28px;display:none;animation:flick .2s infinite}
-.flame.show{display:block}
-@keyframes flick{0%{transform:scale(1) rotate(-5deg)}50%{transform:scale(1.3) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
-.spoiler{opacity:0;transition:.5s}
-.car.lvl3 .spoiler,.car.lvl4 .spoiler{opacity:1}
-.stats{display:flex;gap:8px;margin:12px 0}
-.stat{flex:1;background:#26262f;padding:10px;border-radius:12px;text-align:center}
-.stat b{color:#ffcc00;font-size:18px}
-.part-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-.part-row{display:flex;justify-content:space-between;align-items:center;background:#26262f;padding:12px;border-radius:12px}
-.part-row button{background:#ffcc00;border:0;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer}
-.part-row button:disabled{opacity:.4}
-.upgrade-btn{position:fixed;left:12px;right:12px;bottom:12px;background:#ffcc00;border:0;padding:15px;border-radius:14px;font-weight:900;font-size:16px;cursor:pointer}
-.badge{display:inline-block;background:#ffcc00;color:#000;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:900}
-.shake{animation:shake .3s}
-@keyframes shake{0%,100%{transform:translateX(-50%)}25%{transform:translateX(-52%)}75%{transform:translateX(-48%)}}
-</style>
-</head>
-<body>
-<div class="top"><span>💰 <span id="money">2800</span> сомони</span><span>🏆 Побед: <span id="wins">0</span></span></div>
-
+*{box-sizing:border-box}body{margin:0;background:#0b0b0e;color:#fff;font-family:system-ui;padding:12px}
+.top{display:flex;justify-content:space-between;background:#1a1a20;padding:12px;border-radius:14px;font-weight:900}
+.tabs{display:flex;gap:8px;margin:12px 0}.tab{flex:1;padding:11px;border:0;border-radius:12px;background:#22222b;color:#fff;font-weight:900}
+.tab.active{background:#ffcc00;color:#000}.card{background:#17171d;border:1px solid #2a2a33;border-radius:18px;padding:14px}
+.garage{height:280px;background:linear-gradient(180deg,#3a3f4a,#141419 65%);border-radius:16px;position:relative;overflow:hidden}
+.garage:before{content:"OTSECHKA TJ - GARAGE";position:absolute;top:10px;left:0;right:0;text-align:center;letter-spacing:3px;font-weight:900;opacity:.5;font-size:12px}
+.road{position:absolute;bottom:42px;left:0;right:0;height:6px;background:#333;border-top:2px dashed #ffcc00}
+.car{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);width:340px;transition:.6s}
+.car.low{transform:translateX(-50%) translateY(10px) scale(1.03)}
+.hot{cursor:pointer}.hint{text-align:center;font-size:13px;opacity:.8;margin-top:10px}
+.stats{display:flex;gap:8px;margin:12px 0}.stat{flex:1;background:#22222b;padding:10px;border-radius:12px;text-align:center}.stat b{color:#ffcc00}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;background:#ffcc00;font-weight:900;font-size:16px;margin-top:10px}
+.part{display:flex;justify-content:space-between;align-items:center;background:#22222b;padding:13px;border-radius:13px;margin:8px 0}
+.part button{background:#ffcc00;border:0;padding:9px 14px;border-radius:10px;font-weight:900}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+.modal.show{display:flex}.modal-box{background:#1c1c22;width:100%;max-width:420px;border-radius:20px;padding:18px;text-align:center;border:1px solid #ffcc00}
+.big{font-size:70px}.track{height:210px;background:linear-gradient(180deg,#222,#111);border-radius:16px;position:relative;overflow:hidden;margin:12px 0}
+.lane{position:absolute;left:0;right:0;height:70px;border-bottom:2px dashed #fff3}
+.racer{position:absolute;left:0;width:150px;font-size:12px;font-weight:900}
+</style></head><body>
+<div class="top"><span>💰 <span id="money">2800</span> с.</span><span>🏆 <span id="wins">0</span></span><span>⚡ <span id="hp">81</span> л.с.</span></div>
 <div class="tabs">
 <button class="tab active" onclick="show('garage',this)">🏎️ Гараж</button>
 <button class="tab" onclick="show('tuning',this)">🔧 Тюнинг</button>
 <button class="tab" onclick="show('race',this)">🏁 Гонка</button>
 </div>
-
 <div id="garage" class="card">
-<div class="car-wrap">
-  <div style="text-align:center;padding-top:8px;font-weight:900">ВАЗ-2107 <span class="badge" id="lvlBadge">СТОК</span></div>
-  <div style="text-align:center;font-size:12px;opacity:.7">Твоя первая тачка • Нажимай на детали в Тюнинге</div>
-  <!-- МАШИНА - рисуется кодом, не картинкой -->
-  <div class="car lvl1" id="car">
-    <svg viewBox="0 0 320 130" width="100%" height="100%">
-      <!-- Спойлер появляется с 3 уровня -->
-      <g class="spoiler"><rect x="265" y="18" width="45" height="8" rx="4" fill="#111"/><rect x="275" y="26" width="6" height="22" fill="#111"/></g>
-      <!-- Кузов -->
-      <path id="bodyPath" d="M20 85 L35 55 L75 50 L110 30 L190 30 L220 50 L285 55 L295 85 L285 95 L25 95 Z" fill="#222" stroke="#555" stroke-width="2"/>
-      <!-- Окна -->
-      <path d="M80 52 L112 35 L185 35 L215 52 Z" fill="#9fd8ff" opacity="0.85"/>
-      <!-- ДВИГАТЕЛЬ - капот -->
-      <g id="p-engine" class="part" onclick="highlight('p-engine')"><rect x="235" y="58" width="55" height="30" rx="6" fill="#ff3333" opacity="0.25"/><text x="240" y="76" font-size="10" fill="#fff" font-weight="900">ДВИГАТЕЛЬ</text></g>
-      <!-- ТУРБО -->
-      <g id="p-turbo" class="part"><circle cx="180" cy="78" r="14" fill="#00ccff" opacity="0.3"/><text x="168" y="82" font-size="9" fill="#fff">TURBO</text></g>
-      <!-- ВЫХЛОП -->
-      <g id="p-exhaust" class="part"><rect x="5" y="85" width="25" height="10" rx="5" fill="#888"/><text x="2" y="108" font-size="9" fill="#fff">ВЫХЛОП</text></g>
-      <!-- ПОДВЕСКА / КОЛЕСА -->
-      <g id="p-sus" class="part"><circle cx="70" cy="98" r="22" fill="#111" stroke="#ffcc00" stroke-width="3"/><circle cx="70" cy="98" r="9" fill="#777"/><circle cx="240" cy="98" r="22" fill="#111" stroke="#ffcc00" stroke-width="3"/><circle cx="240" cy="98" r="9" fill="#777"/></g>
-      <!-- ТОПЛИВНАЯ -->
-      <g id="p-fuel" class="part"><rect x="120" y="58" width="45" height="28" rx="6" fill="#ffcc00" opacity="0.25"/><text x="125" y="75" font-size="9" fill="#fff">КАРБ</text></g>
-    </svg>
-    <div class="flame" id="flame">🔥</div>
-  </div>
-  <div class="road"></div>
+<div class="garage"><div class="car" id="mainCar">
+<svg viewBox="0 0 360 140" width="100%">
+<defs><linearGradient id="grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7ccd4"/><stop offset=".5" stop-color="#8a9099"/><stop offset="1" stop-color="#5d626b"/></linearGradient></defs>
+<rect id="spoiler" x="8" y="28" width="52" height="8" rx="4" fill="#222" opacity="0"/>
+<path d="M18 92 L28 62 L78 56 L112 32 L205 32 L238 54 L318 60 L338 78 L335 98 L22 98 Z" fill="url(#grey)" stroke="#222" stroke-width="2"/>
+<path d="M86 56 L116 38 L200 38 L230 56 Z" fill="#1a2b3a" stroke="#ddd"/>
+<g class="hot" onclick="openPart('engine')"><path d="M238 54 L318 60 L338 78 L250 76 Z" fill="#aeb5bf" stroke="#ffcc00" stroke-dasharray="5"/><text x="262" y="70" font-size="11" font-weight="900">КАПОТ</text></g>
+<g class="hot" onclick="openPart('salon')"><rect x="118" y="58" width="82" height="36" rx="4" fill="none" stroke="#fff" stroke-dasharray="4"/><text x="132" y="80" font-size="10" font-weight="900">САЛОН</text></g>
+<g class="hot" onclick="openPart('exhaust')"><rect x="2" y="88" width="28" height="11" rx="6" fill="#ccc" stroke="#ffcc00"/><text x="0" y="115" font-size="10" fill="#ffcc00" font-weight="900">ВЫХЛОП</text></g>
+<g class="hot" onclick="openPart('sus')"><circle cx="78" cy="100" r="25" fill="#111" stroke="#333" stroke-width="6"/><circle cx="78" cy="100" r="12" fill="#d9d9d9"/><circle cx="278" cy="100" r="25" fill="#111" stroke="#333" stroke-width="6"/><circle cx="278" cy="100" r="12" fill="#d9d9d9"/></g>
+<rect x="322" y="72" width="14" height="10" fill="#fff7ae"/><rect x="20" y="72" width="10" height="10" fill="#ff2222"/>
+<text x="125" y="108" font-size="11" font-weight="900" fill="#fff">ВАЗ-2107 - СЕРАЯ</text>
+</svg></div><div class="road"></div></div>
+<div class="hint">👆 Нажимай на машину: <b>КАПОТ, САЛОН, ВЫХЛОП, КОЛЕСА</b></div>
+<div class="stats"><div class="stat">Мощность<br><b id="hp2">81 л.с.</b></div><div class="stat">Отсечка<br><b id="rev">6500</b></div><div class="stat">Уровень<br><b id="lvl">СТОК</b></div></div>
+<button class="btn" onclick="claimBonus()">🎁 Ежедневный бонус +500</button>
 </div>
-
-<div class="stats">
-<div class="stat">Мощность<br><b id="hp">80.8 л.с.</b></div>
-<div class="stat">Момент<br><b id="torque">120 Нм</b></div>
-<div class="stat">Отсечка<br><b id="rev">6500</b></div>
-</div>
-<div id="installed"></div>
-</div>
-
-<div id="tuning" class="card" style="display:none">
-<h3 style="margin:0 0 10px">🔧 Тюнинг — нажми, увидишь где ставится</h3>
-<p style="font-size:13px;opacity:.8;margin:0 0 12px">Каждая деталь подсвечивается на машине в Гараже. После прокачки тачка ниже, злее, с спойлером и огнём.</p>
-<div class="part-list" id="shop"></div>
-<button class="upgrade-btn" onclick="show('garage',document.querySelectorAll('.tab')[0])">⬅️ Назад в Гараж — посмотреть тачку</button>
-</div>
-
-<div id="race" class="card" style="display:none">
-<h3>🏁 Гонка</h3>
-<p>Твоя 07 против соперника. Чем больше тюнинг — тем больше шанс.</p>
-<button style="width:100%;padding:14px;background:#ffcc00;border:0;border-radius:12px;font-weight:900" onclick="race()">🏁 ГАЗ В ПОЛ!</button>
-<div id="raceResult" style="margin-top:12px;font-weight:800"></div>
-</div>
-
+<div id="tuning" class="card" style="display:none"><h3>🔧 Тюнинг</h3><div id="shop"></div></div>
+<div id="race" class="card" style="display:none"><h3>🏁 Гонка</h3>
+<div class="track">
+<div class="lane" style="top:15px"><div class="racer" id="r1" style="top:8px">ТВОЯ 07<br><span style="font-size:34px">🚗💨</span></div></div>
+<div class="lane" style="top:105px"><div class="racer" id="r2" style="top:8px">СОПЕРНИК<br><span style="font-size:34px">🏎️💨</span></div></div>
+<div style="position:absolute;right:8px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 10px,#000 10px 20px)"></div>
+</div><div id="raceInfo" style="font-weight:900;text-align:center">Нажми ГАЗ!</div>
+<button class="btn" onclick="startRace()">🔥 ГАЗ В ПОЛ!</button></div>
+<div class="modal" id="modal" onclick="if(event.target==this)closeModal()"><div class="modal-box">
+<div class="big" id="mIcon">🔧</div><h2 id="mTitle"></h2>
+<div id="mView" style="background:#111;border-radius:14px;padding:16px;margin:12px 0;line-height:1.5"></div>
+<p id="mDesc"></p><button class="btn" id="mBuy"></button>
+<button class="btn" style="background:#333;color:#fff" onclick="closeModal()">Закрыть</button>
+</div></div>
 <script>
-let money=2800, wins=0, level=1;
-let parts={
- engine:{name:'🔧 Двигатель / ГБЦ',price:800,owned:'ГБЦ Сток',svg:'p-engine',hp:25},
- fuel:{name:'⛽ Топливная система',price:600,owned:'Карбюратор Сток',svg:'p-fuel',hp:12},
- exhaust:{name:'💨 Выхлоп',price:700,owned:'Сток труба',svg:'p-exhaust',hp:15},
- turbo:{name:'🌀 Турбо',price:2500,owned:'Нет',svg:'p-turbo',hp:60},
- sus:{name:'📉 Подвеска / Посадка',price:500,owned:'Сток',svg:'p-sus',hp:5},
-};
-function renderShop(){
- let h='';
- for(let k in parts){
-  let p=parts[k];
-  h+=`<div class="part-row"><div><b>${p.name}</b><br><small>Сейчас: ${p.owned} • +${p.hp} л.с.</small></div><button onclick="buy('${k}')" ${money<p.price?'disabled':''}>${p.price} с.</button></div>`;
- }
- document.getElementById('shop').innerHTML=h;
- renderInstalled();
-}
-function renderInstalled(){
- let h='<h4>Установлено сейчас:</h4>';
- for(let k in parts){ h+=`<div class="part-row"><span>${parts[k].name}</span><b>${parts[k].owned}</b></div>`}
- document.getElementById('installed').innerHTML=h;
- document.getElementById('money').innerText=money;
- document.getElementById('wins').innerText=wins;
-}
-function highlight(id){
- document.querySelectorAll('.part').forEach(e=>e.classList.remove('highlight'));
- let el=document.getElementById(id); if(el) el.classList.add('highlight');
- setTimeout(()=>{if(el) el.classList.remove('highlight')},1500);
-}
-function buy(k){
- let p=parts[k];
- if(money<p.price){alert('Не хватает сомони! Иди на гонку!');return}
- money-=p.price; p.owned='ПРОКАЧАНО ✅'; level++;
- let car=document.getElementById('car');
- car.className='car lvl'+Math.min(level,4);
- car.classList.add('shake');
- document.getElementById('lvlBadge').innerText = level>=4?'ОТСЕЧКА 🔥': level>=3?'ЗЛАЯ 😈': level>=2?'КАЧАНАЯ':'СТОК';
- document.getElementById('hp').innerText=(80.8+p.hp*level).toFixed(1)+' л.с.';
- document.getElementById('rev').innerText=6500+level*300;
- document.getElementById('flame').classList.add('show');
- highlight(p.svg);
- setTimeout(()=>{document.getElementById('flame').classList.remove('show');car.classList.remove('shake')},1200);
- show('garage',document.querySelectorAll('.tab')[0]);
- renderShop();
-}
-function show(id,btn){
- ['garage','tuning','race'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none');
- document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
-}
-function race(){
- let power=80+level*25;
- let enemy=Math.floor(Math.random()*120)+60;
- let win=power>enemy;
- if(win){money+=400;wins++;document.getElementById('raceResult').innerHTML=`✅ ПОБЕДА! +400 сомони. Твоя мощь ${power} vs ${enemy}`;}
- else{document.getElementById('raceResult').innerHTML=`❌ Проигрыш... Твоя мощь ${power} vs ${enemy}. Качай тачку!`;}
- renderShop();
-}
-renderShop();
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
-</script>
-</body>
-</html>
+let money=+localStorage.getItem('m')||2800,wins=+localStorage.getItem('w')||0,level=1,current=null;
+const parts={
+engine:{icon:'⚙️',title:'КАПОТ ОТКРЫТ - МОТОР 1.6',view:'ГБЦ - Поршни - Распредвал<br>[ МОТОР ]<br>Фильтр - Свечи',desc:'Ставится ГБЦ, вал, поршни. Отсечка выше.',price:800,hp:25},
+exhaust:{icon:'💨',title:'ВЫХЛОП - ТРУБА',view:'Прямоток - Паук 4-2-1<br>ОТСЕЧКА 🔥',desc:'Паук и прямая труба. Огонь из выхлопа.',price:700,hp:15},
+sus:{icon:'📉',title:'ПОДВЕСКА',view:'Диск - Пружина - Амортизатор<br>Посадка ниже',desc:'Пружины с занижением. Машина сядет.',price:500,hp:5},
+salon:{icon:'💺',title:'САЛОН ОТКРЫТ',view:'Ковш - Руль - Ручник<br>Тонировка',desc:'Легче = быстрее.',price:600,hp:8},
+turbo:{icon:'🌀',title:'ТУРБО',view:'ТУРБИНА - Интеркулер<br>БУСТ 0.8 БАР',desc:'Самая злая прокачка.',price:2500,hp:60}};
+function save(){localStorage.setItem('m',money);localStorage.setItem('w',wins);upd()}
+function upd(){document.getElementById('money').innerText=money;document.getElementById('wins').innerText=wins;let hp=81+(level-1)*22;document.getElementById('hp').innerText=hp;document.getElementById('hp2').innerText=hp+' л.с.';document.getElementById('rev').innerText=6500+(level-1)*400;document.getElementById('lvl').innerText=level>=4?'ОТСЕЧКА 🔥':level>=3?'ЗЛАЯ':level>=2?'КАЧАНАЯ':'СТОК';renderShop()}
+function show(id,btn){['garage','tuning','race'].forEach(x=>document.getElementById(x).style.display=x==id?'block':'none');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function openPart(k){current=k;let p=parts[k];document.getElementById('mIcon').innerText=p.icon;document.getElementById('mTitle').innerText=p.title;document.getElementById('mView').innerHTML=p.view;document.getElementById('mDesc').innerText=p.desc;document.getElementById('mBuy').innerText='Прокачать за '+p.price+' сомони (+'+p.hp+' л.с.)';document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('mBuy').onclick=function(){let p=parts[current];if(money<p.price)return alert('Не хватает сомони!');money-=p.price;level++;if(level>=2)document.getElementById('mainCar').classList.add('low');if(level>=3)document.getElementById('spoiler').setAttribute('opacity',1);closeModal();alert('Установлено! 07 стала злее!');save()};
+function renderShop(){let h='';for(let k in parts){let p=parts[k];h+='<div class="part"><div><b>'+p.icon+' '+p.title+'</b><br><small>+'+p.hp+' л.с.</small></div><button onclick="openPart(\''+k+'\')">Открыть</button></div>'}document.getElementById('shop').innerHTML=h}
+function claimBonus(){money+=500;alert('+500 сомони!');save()}
+function startRace(){let x1=0,x2=0;let my=2+level*0.7,en=2.6+Math.random()*1.2;let int=setInterval(function(){x1+=my+Math.random()*2;x2+=en+Math.random()*2;document.getElementById('r1').style.left=Math.min(x1,72)+'%';document.getElementById('r2').style.left=Math.min(x2,72)+'%';document.getElementById('raceInfo').innerText='ОТСЕЧКА! '+Math.floor(x1)+'м vs '+Math.floor(x2)+'м';if(x1>=72||x2>=72){clearInterval(int);if(x1>x2){money+=400;wins++;document.getElementById('raceInfo').innerText='ПОБЕДА! +400 сомони'}else{document.getElementById('raceInfo').innerText='Проигрыш. Качай мотор!'}save()}},90)}
+upd();if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+</script></body></html>
