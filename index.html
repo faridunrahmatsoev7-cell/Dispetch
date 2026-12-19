@@ -15,68 +15,82 @@ canvas{display:block;width:100vw;height:100dvh}
 #wheel:before{content:"";position:absolute;left:8px;right:8px;top:50%;height:13px;margin-top:-7px;background:#15151d;border-radius:10px}
 #wheel:after{content:"07";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffcc00;font-size:22px}
 .pedals{display:flex;gap:10px;align-items:flex-end}
-.pedal{border:0;color:#fff;font-weight:900;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.45)}
-.pedal:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.45)}
-#btnBrake{width:76px;height:96px;background:linear-gradient(#ff5566,#c40022);font-size:14px}
+.pedal{border:0;color:#fff;font-weight:900;border-radius:20px}
+#btnBrake{width:76px;height:96px;background:linear-gradient(#ff5566,#c40022)}
 #btnGas{width:88px;height:122px;background:linear-gradient(#35e07a,#008f3d);font-size:17px}
-.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 18%,#21366e,#050508 68%)}
-.box{width:100%;max-width:430px;text-align:center;background:rgba(13,13,22,.88);border:1px solid #00e5ff88;border-radius:26px;padding:22px;box-shadow:0 0 35px #00e5ff44}
-.logo{font-size:38px;font-weight:1000;letter-spacing:1px;color:#fff;text-shadow:0 0 16px #00e5ff}
-.logo span{color:#ffcc00}
-.carEmoji{font-size:76px;line-height:1.05;filter:drop-shadow(0 14px 18px #00e5ff)}
-.btn{width:100%;padding:16px;border:0;border-radius:16px;background:#ffcc00;color:#000;font-weight:1000;font-size:18px;margin-top:11px}
-.btnBlue{background:#00e5ff}.btnDark{background:#262636;color:#fff}
+.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 50% 15%,#263d7d,#050508 70%);overflow-y:auto}
+.box{width:100%;max-width:440px;text-align:center;background:rgba(12,12,22,.92);border:1px solid #00e5ff88;border-radius:26px;padding:20px;box-shadow:0 0 38px #00e5ff55}
+.logo{font-size:38px;font-weight:1000;text-shadow:0 0 16px #00e5ff}.logo span{color:#ffcc00}
+.carEmoji{font-size:72px;filter:drop-shadow(0 14px 18px #00e5ff)}
+.btn{width:100%;padding:16px;border:0;border-radius:16px;background:#ffcc00;color:#000;font-weight:1000;font-size:18px;margin-top:11px;cursor:pointer}
+.btnBlue{background:#00e5ff}.btnDark{background:#262636;color:#fff}.btnGreen{background:#00c853;color:#fff}
 #luckyScreen{display:none}
-#mult{font-size:64px;font-weight:1000;color:#ffcc00;text-shadow:0 0 20px #ffcc00;line-height:1}
-#luckyRoad{height:190px;background:linear-gradient(180deg,#0b1b4d,#101018);border-radius:18px;position:relative;overflow:hidden;margin:14px 0;border:1px solid #ffffff33}
-#luckyCar{position:absolute;left:8px;bottom:18px;font-size:58px;transition:none}
+#history{display:flex;gap:6px;justify-content:flex-start;overflow-x:auto;padding:4px 0 8px;min-height:36px}
+.chip{flex:0 0 auto;padding:6px 10px;border-radius:20px;font-weight:900;font-size:13px;background:#262636}
+.chip.low{color:#ff6677}.chip.mid{color:#ffcc00}.chip.high{color:#00ff88}
+#luckyRoad{height:250px;background:linear-gradient(180deg,#07133d 0%,#10235e 55%,#101018 56%);border-radius:20px;position:relative;overflow:hidden;margin:10px 0;border:1px solid #00e5ff55}
+#luckyCanvas{position:absolute;inset:0;width:100%;height:100%}
+#luckyCar{position:absolute;left:10px;bottom:24px;font-size:56px;z-index:3;filter:drop-shadow(0 0 14px #ffcc00)}
+#mult{position:absolute;top:18px;left:0;right:0;z-index:4;font-size:66px;font-weight:1000;color:#ffcc00;text-shadow:0 0 24px #ffcc00;line-height:1}
+#luckyStatus{position:absolute;top:92px;left:0;right:0;z-index:4;font-weight:900;color:#bfefff}
 .betRow{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}
-.betRow button{width:52px;height:52px;border-radius:14px;border:0;background:#262636;color:#fff;font-size:24px;font-weight:900}
-#bet{font-size:28px;font-weight:1000;min-width:120px}
+.betRow button{width:54px;height:54px;border-radius:14px;border:0;background:#262636;color:#fff;font-size:25px;font-weight:900}
+#bet{font-size:30px;font-weight:1000;min-width:130px}
+.quick{display:flex;gap:7px}.quick button{flex:1;padding:10px;border:0;border-radius:12px;background:#1d1d2b;color:#fff;font-weight:900}
 </style></head><body>
 
 <canvas id="game"></canvas>
 <div id="top"><span>💰 <span id="money">2800</span></span><span>📏 <span id="dist">0</span> м</span><span>🏆 <span id="best">0</span> м</span></div>
 <div id="speed"><b id="kmh">0</b><small>км/ч</small></div>
-
-<div id="controls">
-<div id="wheel"></div>
-<div class="pedals">
-<button class="pedal" id="btnBrake">ТОРМОЗ</button>
-<button class="pedal" id="btnGas">ГАЗ 🔥</button>
-</div>
-</div>
+<div id="controls"><div id="wheel"></div><div class="pedals">
+<button type="button" class="pedal" id="btnBrake">ТОРМОЗ</button>
+<button type="button" class="pedal" id="btnGas">ГАЗ 🔥</button>
+</div></div>
 
 <div class="screen" id="menu"><div class="box">
 <div class="carEmoji">🚗💨</div>
 <div class="logo">OTSECHKA <span>TJ</span></div>
 <h2>Добро пожаловать, гонщик! 👋</h2>
-<p>Твоя серая <b>ВАЗ-2107</b> ждет тебя в ночном Душанбе.<br>Крути настоящий руль, жми педали, обгоняй трафик и собирай деньги.</p>
+<p>Серая <b>ВАЗ-2107</b>, ночной Душанбе, настоящий руль и педали.</p>
 <p id="result" style="color:#ffcc00;font-weight:900"></p>
 <p>💰 Баланс: <b id="menuMoney">2800</b> сомони</p>
-<button class="btn" onclick="startGame()">🏁 СТАРТ ГОНКИ</button>
-<button class="btn btnBlue" onclick="openLucky()">🍀 МИНИ-ИГРА LUCKY 07</button>
-<button class="btn btnDark" onclick="claimBonus()">🎁 Ежедневный бонус +500</button>
+<button type="button" class="btn" onclick="startGame()">🏁 СТАРТ ГОНКИ</button>
+<button type="button" class="btn btnBlue" onclick="openLucky()">🍀 LUCKY 07 - МИНИ-ИГРА</button>
+<button type="button" class="btn btnDark" onclick="claimBonus()">🎁 Бонус +500</button>
 </div></div>
 
 <div class="screen" id="luckyScreen"><div class="box">
-<div class="logo">LUCKY <span>07</span></div>
-<p>Поставь ставку. Машина поедет и множитель будет расти.<br>Забери до аварии, иначе ставка сгорит.</p>
-<div id="luckyRoad"><div id="luckyCar">🚗💨</div><div style="position:absolute;left:0;right:0;bottom:12px;border-top:3px dashed #ffcc00"></div></div>
+<div class="logo">🍀 LUCKY <span>07</span></div>
+<div id="history"></div>
+<div id="luckyRoad">
+<canvas id="luckyCanvas"></canvas>
 <div id="mult">x1.00</div>
-<p id="luckyInfo" style="font-weight:900">💰 Баланс: <span id="luckyMoney">2800</span></p>
-<div class="betRow"><button onclick="changeBet(-100)">-</button><div id="bet">100</div><button onclick="changeBet(100)">+</button></div>
-<button class="btn" id="luckyBtn" onclick="luckyAction()">🚀 СТАВКА И СТАРТ</button>
-<button class="btn btnDark" onclick="closeLucky()">⬅️ Назад</button>
+<div id="luckyStatus">Сделай ставку и жми СТАРТ</div>
+<div id="luckyCar">🚗💨</div>
+</div>
+<p id="luckyInfo" style="font-weight:900;margin:6px">💰 Баланс: <span id="luckyMoney">2800</span> сомони</p>
+<div class="betRow">
+<button type="button" onclick="changeBet(-100)">-</button>
+<div id="bet">100</div>
+<button type="button" onclick="changeBet(100)">+</button>
+</div>
+<div class="quick">
+<button type="button" onclick="setBet(100)">100</button>
+<button type="button" onclick="setBet(500)">500</button>
+<button type="button" onclick="setBet(1000)">1000</button>
+<button type="button" onclick="setBet(2500)">2500</button>
+</div>
+<button type="button" class="btn" id="luckyBtn" onclick="luckyAction()">🚀 СТАВКА 100 И СТАРТ</button>
+<button type="button" class="btn btnDark" onclick="closeLucky()">⬅️ Назад в меню</button>
 </div></div>
 
 <script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const canvas=$('game'),ctx=canvas.getContext('2d');
 let W,H;function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}resize();addEventListener('resize',resize);
 let money=+localStorage.getItem('m')||2800,best=+localStorage.getItem('best')||0;
-let playing=false,keys={},steer=0,speed=0,playerX=0,distance=0,roadOffset=0,traffic=[],coins=[],spawn=0,coinSpawn=0;
+let playing=false,keys={},steer=0,speed=0,playerX=0,distance=0,roadOffset=0,traffic=[],coins=[],spawn=0,coinSpawn=0,raceId=0;
 const lanes=[-0.62,0,0.62];
-const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('m',money);localStorage.setItem('best',best);upd()}
 function upd(){$('money').innerText=money;$('menuMoney').innerText=money;$('luckyMoney').innerText=money;$('best').innerText=best;$('dist').innerText=Math.floor(distance)}
 function claimBonus(){money+=500;save();alert('+500 сомони!')}
@@ -87,95 +101,69 @@ addEventListener('keydown',e=>{if(e.key=='ArrowLeft')steer=-1;if(e.key=='ArrowRi
 addEventListener('keyup',e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight')steer=0;if(e.key=='ArrowUp')keys.gas=false;if(e.key=='ArrowDown')keys.brake=false});
 
 let wheel=$('wheel'),wheelCenter=null;
-function wheelMove(e){
-let t=e.touches?e.touches[0]:e;
-let dx=t.clientX-wheelCenter.x,dy=t.clientY-wheelCenter.y;
-let angle=Math.atan2(dy,dx)*180/Math.PI+90;
-if(angle>180)angle-=360;if(angle<-180)angle+=360;
-angle=Math.max(-95,Math.min(95,angle));
-steer=angle/95;
-wheel.style.transform='rotate('+angle+'deg)';
-}
+function wheelMove(e){let t=e.touches?e.touches[0]:e;let dx=t.clientX-wheelCenter.x,dy=t.clientY-wheelCenter.y;let a=Math.atan2(dy,dx)*180/Math.PI+90;if(a>180)a-=360;if(a<-180)a+=360;a=Math.max(-95,Math.min(95,a));steer=a/95;wheel.style.transform='rotate('+a+'deg)'}
+function wheelReset(){steer=0;wheel.style.transform='rotate(0deg)'}
 wheel.addEventListener('touchstart',e=>{e.preventDefault();let r=wheel.getBoundingClientRect();wheelCenter={x:r.left+r.width/2,y:r.top+r.height/2};wheelMove(e)},{passive:false});
 wheel.addEventListener('touchmove',e=>{e.preventDefault();wheelMove(e)},{passive:false});
-wheel.addEventListener('touchend',()=>{steer=0;wheel.style.transform='rotate(0deg)'});
-wheel.addEventListener('mousedown',e=>{let r=wheel.getBoundingClientRect();wheelCenter={x:r.left+r.width/2,y:r.top+r.height/2};wheelMove(e);let mv=x=>wheelMove(x);let up=()=>{steer=0;wheel.style.transform='rotate(0deg)';removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)});
+wheel.addEventListener('touchend',wheelReset);
+wheel.addEventListener('mousedown',e=>{let r=wheel.getBoundingClientRect();wheelCenter={x:r.left+r.width/2,y:r.top+r.height/2};wheelMove(e);let mv=x=>wheelMove(x);let up=()=>{wheelReset();removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)});
 
 function startGame(){
+raceId++;let myRace=raceId;
 $('menu').style.display='none';$('luckyScreen').style.display='none';
 $('top').style.display='flex';$('controls').style.display='flex';$('speed').style.display='flex';
-playing=true;speed=0;playerX=0;distance=0;traffic=[];coins=[];spawn=30;
-requestAnimationFrame(loop);
+playing=true;keys={};steer=0;speed=0;playerX=0;distance=0;traffic=[];coins=[];spawn=35;coinSpawn=40;wheelReset();upd();
+requestAnimationFrame(()=>loop(myRace));
 }
 function endGame(){
-playing=false;let reward=Math.floor(distance/10);money+=reward;
-if(distance>best)best=Math.floor(distance);
+playing=false;raceId++;
+let reward=Math.floor(distance/10);money+=reward;if(distance>best)best=Math.floor(distance);
 $('top').style.display='none';$('controls').style.display='none';$('speed').style.display='none';
 $('result').innerText='💥 Авария! Проехал '+Math.floor(distance)+' м, заработал +'+reward+' сомони';
-$('menu').style.display='flex';save();
+$('menu').style.display='flex';keys={};wheelReset();save();
 }
-
 function drawCity(horizon){
 let g=ctx.createLinearGradient(0,0,0,horizon);g.addColorStop(0,'#050b2a');g.addColorStop(1,'#28407c');ctx.fillStyle=g;ctx.fillRect(0,0,W,horizon);
-ctx.fillStyle='#fff';for(let i=0;i<45;i++){ctx.fillRect((i*97)%W,(i*53)%(horizon*0.65),2,2)}
+ctx.fillStyle='#fff';for(let i=0;i<45;i++)ctx.fillRect((i*97)%W,(i*53)%(horizon*0.65),2,2);
 ctx.font='36px serif';ctx.fillText('🌙',W-62,72);
 ctx.fillStyle='#16244d';ctx.beginPath();ctx.moveTo(0,horizon);ctx.lineTo(W*0.22,horizon-92);ctx.lineTo(W*0.45,horizon);ctx.lineTo(W*0.68,horizon-118);ctx.lineTo(W,horizon);ctx.closePath();ctx.fill();
-for(let i=0;i<9;i++){
-let bw=W/8,bh=55+((i*37)%85),x=i*bw-8,y=horizon-bh;
-ctx.fillStyle=i%2?'#10182e':'#18233f';ctx.fillRect(x,y,bw-7,bh);
-ctx.fillStyle='#ffd76a';
-for(let r=0;r<6;r++)for(let c=0;c<3;c++)if((i+r+c)%3)ctx.fillRect(x+8+c*15,y+10+r*15,7,8);
-}
+for(let i=0;i<9;i++){let bw=W/8,bh=55+((i*37)%85),x=i*bw-8,y=horizon-bh;ctx.fillStyle=i%2?'#10182e':'#18233f';ctx.fillRect(x,y,bw-7,bh);ctx.fillStyle='#ffd76a';for(let r=0;r<6;r++)for(let c=0;c<3;c++)if((i+r+c)%3)ctx.fillRect(x+8+c*15,y+10+r*15,7,8)}
 ctx.fillStyle='#07351c';ctx.fillRect(0,horizon,W,H-horizon);
 }
-
 function drawTrafficCar(x,y,w,color,name){
 let h=w*1.65;ctx.save();ctx.translate(x,y);
 ctx.fillStyle='#090909';ctx.fillRect(-w*0.54,-h*0.30,w*0.17,h*0.24);ctx.fillRect(w*0.37,-h*0.30,w*0.17,h*0.24);ctx.fillRect(-w*0.54,h*0.28,w*0.17,h*0.24);ctx.fillRect(w*0.37,h*0.28,w*0.17,h*0.24);
 ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,15);ctx.fill();
-ctx.fillStyle='#13263a';ctx.beginPath();ctx.roundRect(-w*0.37,-h*0.27,w*0.74,h*0.34,9);ctx.fill();
-ctx.beginPath();ctx.roundRect(-w*0.35,h*0.15,w*0.70,h*0.20,8);ctx.fill();
+ctx.fillStyle='#13263a';ctx.beginPath();ctx.roundRect(-w*0.37,-h*0.27,w*0.74,h*0.34,9);ctx.fill();ctx.beginPath();ctx.roundRect(-w*0.35,h*0.15,w*0.70,h*0.20,8);ctx.fill();
 ctx.fillStyle='#fff3a6';ctx.fillRect(-w*0.42,-h*0.49,w*0.22,8);ctx.fillRect(w*0.20,-h*0.49,w*0.22,8);
 ctx.fillStyle='#ff2233';ctx.fillRect(-w*0.42,h*0.42,w*0.24,8);ctx.fillRect(w*0.18,h*0.42,w*0.24,8);
-ctx.fillStyle='#fff';ctx.font='900 '+Math.max(10,w*0.15)+'px system-ui';ctx.textAlign='center';ctx.fillText(name,0,h*0.08);
-ctx.restore();
+ctx.fillStyle='#fff';ctx.font='900 '+Math.max(10,w*0.15)+'px system-ui';ctx.textAlign='center';ctx.fillText(name,0,h*0.08);ctx.restore();
 }
-
 function drawPlayer07(x,y,w){
 let h=w*0.92;ctx.save();ctx.translate(x,y);ctx.rotate(steer*0.045);
-ctx.shadowColor='#00e5ff';ctx.shadowBlur=28;
-ctx.fillStyle='rgba(0,229,255,.75)';ctx.beginPath();ctx.ellipse(0,h*0.52,w*0.58,16,0,0,Math.PI*2);ctx.fill();
-ctx.shadowBlur=0;
+ctx.shadowColor='#00e5ff';ctx.shadowBlur=28;ctx.fillStyle='rgba(0,229,255,.75)';ctx.beginPath();ctx.ellipse(0,h*0.52,w*0.58,16,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
 ctx.fillStyle='#080808';ctx.beginPath();ctx.roundRect(-w*0.53,h*0.20,w*0.18,h*0.34,8);ctx.fill();ctx.beginPath();ctx.roundRect(w*0.35,h*0.20,w*0.18,h*0.34,8);ctx.fill();
 let body=ctx.createLinearGradient(0,-h/2,0,h/2);body.addColorStop(0,'#c9ced6');body.addColorStop(.55,'#8a9099');body.addColorStop(1,'#555b64');
 ctx.fillStyle=body;ctx.beginPath();ctx.roundRect(-w/2,-h*0.08,w,h*0.62,14);ctx.fill();
 ctx.fillStyle='#aeb5bf';ctx.beginPath();ctx.roundRect(-w*0.39,-h*0.48,w*0.78,h*0.48,16);ctx.fill();
 ctx.fillStyle='#07121f';ctx.beginPath();ctx.roundRect(-w*0.34,-h*0.42,w*0.68,h*0.34,10);ctx.fill();
-ctx.fillStyle='rgba(120,210,255,.35)';ctx.beginPath();ctx.moveTo(-w*0.30,-h*0.40);ctx.lineTo(-w*0.05,-h*0.40);ctx.lineTo(-w*0.20,-h*0.10);ctx.lineTo(-w*0.33,-h*0.10);ctx.fill();
-ctx.fillStyle='#111';ctx.fillRect(-w*0.58,-h*0.18,w*1.16,11);ctx.fillRect(-w*0.42,-h*0.08,9,h*0.16);ctx.fillRect(w*0.33,-h*0.08,9,h*0.16);
+ctx.fillStyle='#111';ctx.fillRect(-w*0.58,-h*0.18,w*1.16,11);
 ctx.fillStyle='#2b2f36';ctx.fillRect(-w*0.50,h*0.42,w,13);
-ctx.fillStyle='#ff1f35';ctx.shadowColor='#ff1f35';ctx.shadowBlur=16;
-ctx.beginPath();ctx.roundRect(-w*0.46,h*0.16,w*0.28,17,5);ctx.fill();
-ctx.beginPath();ctx.roundRect(w*0.18,h*0.16,w*0.28,17,5);ctx.fill();
-ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(-w*0.20,h*0.25,w*0.40,25,4);ctx.fill();
+ctx.fillStyle='#ff1f35';ctx.shadowColor='#ff1f35';ctx.shadowBlur=16;ctx.beginPath();ctx.roundRect(-w*0.46,h*0.16,w*0.28,17,5);ctx.fill();ctx.beginPath();ctx.roundRect(w*0.18,h*0.16,w*0.28,17,5);ctx.fill();ctx.shadowBlur=0;
+ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(-w*0.20,h*0.25,w*0.40,25,4);ctx.fill();
 ctx.fillStyle='#000';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('07 TJ',0,h*0.25+18);
-ctx.fillStyle='#ddd';ctx.beginPath();ctx.roundRect(-w*0.34,h*0.50,30,12,6);ctx.fill();
-if(keys.gas&&speed>4){ctx.font='30px serif';ctx.fillText('💨',-w*0.42,h*0.72)}
 ctx.restore();
 }
-
-function loop(){
-if(!playing)return;
+function loop(myRace){
+if(!playing||myRace!==raceId)return;
 if(keys.gas)speed+=0.17;else speed-=0.055;
 if(keys.brake)speed-=0.48;
 speed=Math.max(0,Math.min(17,speed));
-playerX+=steer*0.030*(0.35+speed/11);
-playerX=Math.max(-0.94,Math.min(0.94,playerX));
+playerX+=steer*0.030*(0.35+speed/11);playerX=Math.max(-0.94,Math.min(0.94,playerX));
 distance+=speed*0.55;roadOffset=(roadOffset+speed*2.4)%92;
 spawn--;coinSpawn--;
 if(spawn<=0&&speed>2){let names=['МАТИЗ','НЕКСИЯ','ПРИОРА','ТАКСИ','09','BMW'],colors=['#e8e8e8','#ffcc00','#3388ff','#ff4444','#ffffff','#2244aa'],i=Math.floor(Math.random()*6);traffic.push({lane:lanes[Math.floor(Math.random()*3)],z:1.16,color:colors[i],name:names[i],own:2+Math.random()*2});spawn=58+Math.random()*55-Math.min(24,speed)}
 if(coinSpawn<=0){coins.push({lane:lanes[Math.floor(Math.random()*3)],z:1.16});coinSpawn=95+Math.random()*90}
-
 let horizon=H*0.42,cx=W/2,roadBottom=Math.min(W*0.98,580),roadTop=roadBottom*0.13;
 drawCity(horizon);
 ctx.fillStyle='#20222b';ctx.beginPath();ctx.moveTo(cx-roadTop/2,horizon);ctx.lineTo(cx+roadTop/2,horizon);ctx.lineTo(cx+roadBottom/2,H);ctx.lineTo(cx-roadBottom/2,H);ctx.closePath();ctx.fill();
@@ -189,45 +177,95 @@ drawPlayer07(cx+playerX*roadBottom*0.38,playerY,playerW);
 if(speed<1){ctx.fillStyle='#fff';ctx.font='900 18px system-ui';ctx.textAlign='center';ctx.fillText('КРУТИ РУЛЬ И ЖМИ ГАЗ 🔥',cx,H*0.53)}
 $('kmh').innerText=Math.floor(speed*11);upd();
 if(crashed){endGame();return}
-requestAnimationFrame(loop);
+requestAnimationFrame(()=>loop(myRace));
 }
 
-/* LUCKY 07 */
-let bet=100,luckyPlaying=false,mult=1,crashAt=2,luckyTimer=null,luckyStart=0;
-function openLucky(){$('menu').style.display='none';$('luckyScreen').style.display='flex';upd()}
+/* LUCKY 07 - исправлено, можно играть много раз */
+let bet=100,luckyPlaying=false,mult=1,crashAt=2,growthSpeed=1,luckyTimer=null,luckyStart=0,history=[];
+function openLucky(){$('menu').style.display='none';$('luckyScreen').style.display='flex';resetLuckyView();upd()}
 function closeLucky(){if(luckyPlaying)return;$('luckyScreen').style.display='none';$('menu').style.display='flex';upd()}
-function changeBet(v){if(luckyPlaying)return;bet=Math.max(100,Math.min(5000,bet+v));$('bet').innerText=bet}
+function changeBet(v){if(luckyPlaying)return;bet=Math.max(100,Math.min(10000,bet+v));$('bet').innerText=bet;$('luckyBtn').innerText='🚀 СТАВКА '+bet+' И СТАРТ'}
+function setBet(v){if(luckyPlaying)return;bet=v;$('bet').innerText=bet;$('luckyBtn').innerText='🚀 СТАВКА '+bet+' И СТАРТ'}
+function generateCrash(){
+let r=Math.random();
+if(r<0.06)return 1.00+Math.random()*0.45;
+if(r<0.42)return 1.45+Math.random()*1.65;
+if(r<0.72)return 3.10+Math.random()*3.90;
+if(r<0.90)return 7.00+Math.random()*8.30;
+if(r<0.98)return 15.30+Math.random()*14.70;
+return 30+Math.random()*45;
+}
+function resetLuckyView(){
+mult=1;
+$('mult').innerText='x1.00';$('mult').style.color='#ffcc00';
+$('luckyStatus').innerText='Сделай ставку и жми СТАРТ';
+let car=$('luckyCar');car.innerText='🚗💨';car.style.left='10px';car.style.bottom='24px';car.style.transform='rotate(0deg)';
+$('luckyBtn').className='btn';$('luckyBtn').innerText='🚀 СТАВКА '+bet+' И СТАРТ';
+drawLuckyGraph(0);
+}
+function addHistory(x){
+history.unshift(x);history=history.slice(0,12);
+$('history').innerHTML=history.map(v=>'<span class="chip '+(v<2?'low':v<7?'mid':'high')+'">x'+v.toFixed(2)+'</span>').join('');
+}
+function drawLuckyGraph(progress){
+let c=$('luckyCanvas'),box=$('luckyRoad');
+c.width=box.clientWidth;c.height=box.clientHeight;
+let g=c.getContext('2d');
+g.clearRect(0,0,c.width,c.height);
+g.fillStyle='#fff';for(let i=0;i<35;i++)g.fillRect((i*71)%c.width,(i*43)%120,2,2);
+g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1;
+for(let i=1;i<5;i++){g.beginPath();g.moveTo(0,i*48);g.lineTo(c.width,i*48);g.stroke()}
+g.strokeStyle='#00e5ff';g.lineWidth=5;g.shadowColor='#00e5ff';g.shadowBlur=14;g.beginPath();
+let maxX=18+progress*(c.width-95),maxY=c.height-42-progress*145;
+g.moveTo(18,c.height-42);
+g.quadraticCurveTo(c.width*0.45,c.height-42,maxX,maxY);
+g.stroke();
+g.shadowBlur=0;g.strokeStyle='#ffcc00';g.setLineDash([8,8]);g.beginPath();g.moveTo(0,c.height-24);g.lineTo(c.width,c.height-24);g.stroke();
+}
+function finishLucky(crashed){
+clearInterval(luckyTimer);luckyTimer=null;luckyPlaying=false;
+addHistory(crashAt);
+if(crashed){
+$('mult').innerText='x'+crashAt.toFixed(2);$('mult').style.color='#ff2244';
+$('luckyCar').innerText='💥🚗';$('luckyStatus').innerText='💥 АВАРИЯ на x'+crashAt.toFixed(2);
+$('luckyInfo').innerHTML='Ставка сгорела. Жми СТАРТ еще раз 👇<br>💰 Баланс: <span id="luckyMoney">'+money+'</span>';
+}else{
+let win=Math.floor(bet*mult);money+=win;
+$('luckyStatus').innerText='✅ Успел забрать на x'+mult.toFixed(2);
+$('luckyInfo').innerHTML='Выигрыш +'+win+' сомони. Играй еще 👇<br>💰 Баланс: <span id="luckyMoney">'+money+'</span>';
+}
+save();
+/* ГЛАВНЫЙ ФИКС: через секунду все сбрасывается и кнопка снова работает */
+setTimeout(()=>{if(!luckyPlaying){resetLuckyView();$('luckyInfo').innerHTML='💰 Баланс: <span id="luckyMoney">'+money+'</span> сомони';upd()}},1400);
+}
 function luckyAction(){
 if(!luckyPlaying){
-if(money<bet)return alert('Не хватает сомони!');
-money-=bet;save();luckyPlaying=true;mult=1;
-let r=Math.random();
-crashAt=r<0.08?1.01+Math.random()*0.25:Math.max(1.10,0.97/(1-Math.random()));
-crashAt=Math.min(crashAt,25);
+if(money<bet){alert('Не хватает сомони! Забери бонус или выиграй гонку');return}
+resetLuckyView();
+money-=bet;save();
+luckyPlaying=true;mult=1;
+crashAt=generateCrash();
+growthSpeed=0.75+Math.random()*0.95;
 luckyStart=Date.now();
-$('luckyBtn').innerText='💰 ЗАБРАТЬ';
-$('luckyInfo').innerText='Ставка '+bet+' - забери до аварии!';
+$('luckyBtn').className='btn btnGreen';
+$('luckyBtn').innerText='💰 ЗАБРАТЬ '+bet+' с.';
+$('luckyStatus').innerText='🚗💨 07 летит... успей забрать!';
 luckyTimer=setInterval(()=>{
 let sec=(Date.now()-luckyStart)/1000;
-mult=Math.pow(1.22,sec*2.2);
-if(mult>=crashAt){
-clearInterval(luckyTimer);luckyPlaying=false;mult=crashAt;
-$('mult').innerText='x'+mult.toFixed(2);$('mult').style.color='#ff2244';
-$('luckyCar').innerText='💥🚗';$('luckyInfo').innerText='АВАРИЯ на x'+crashAt.toFixed(2)+'! Ставка сгорела';
-$('luckyBtn').innerText='🚀 СТАВКА И СТАРТ';save();return;
-}
-$('mult').innerText='x'+mult.toFixed(2);$('mult').style.color='#ffcc00';
-let road=$('luckyRoad'),car=$('luckyCar');
-let progress=Math.min(1,Math.log(mult)/Math.log(6));
-car.style.left=(8+progress*(road.clientWidth-95))+'px';
-car.style.bottom=(18+progress*105)+'px';
-$('luckyBtn').innerText='💰 ЗАБРАТЬ '+Math.floor(bet*mult)+' с.';
-},50);
+mult=Math.exp(sec*0.42*growthSpeed);
+if(mult>=crashAt){mult=crashAt;finishLucky(true);return}
+$('mult').innerText='x'+mult.toFixed(2);
+$('mult').style.color=mult>=7?'#00ff88':mult>=3?'#ffcc00':'#ffffff';
+let progress=Math.min(1,Math.log(mult)/Math.log(18));
+let box=$('luckyRoad'),car=$('luckyCar');
+car.style.left=(10+progress*(box.clientWidth-100))+'px';
+car.style.bottom=(24+progress*145)+'px';
+car.style.transform='rotate('+(-progress*18)+'deg)';
+drawLuckyGraph(progress);
+$('luckyBtn').innerText='💰 ЗАБРАТЬ '+Math.floor(bet*mult)+' с.  x'+mult.toFixed(2);
+},40);
 }else{
-clearInterval(luckyTimer);luckyPlaying=false;
-let win=Math.floor(bet*mult);money+=win;
-$('luckyInfo').innerText='✅ Забрал на x'+mult.toFixed(2)+'! Выигрыш '+win+' сомони';
-$('luckyBtn').innerText='🚀 СТАВКА И СТАРТ';save();
+finishLucky(false);
 }
 }
 upd();
